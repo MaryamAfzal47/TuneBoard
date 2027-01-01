@@ -93,3 +93,33 @@ export interface Run {
   status: "draft" | "ready";
   created_at: string;
 }
+
+export interface AdminUser extends User {
+  dataset_count: number;
+  experiment_count: number;
+}
+
+export interface Count {
+  key: string;
+  label: string;
+  count: number;
+}
+
+export interface Summary {
+  datasets: number;
+  rows_stored: number;
+  bytes_stored: number;
+  experiments: number;
+  experiments_ready: number;
+  runs: number;
+  runs_ready: number;
+  experiments_by_status: Count[];
+  runs_by_algorithm: Count[];
+}
+
+export interface Activity {
+  id: number;
+  action: string;
+  details: { name?: string };
+  created_at: string;
+}
