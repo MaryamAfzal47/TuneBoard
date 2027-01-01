@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api/client";
 import type { Experiment, Page, Run } from "../api/types";
 import { ExperimentForm } from "../components/ExperimentForm";
+import { Icon } from "../components/Icon";
 import { DeleteDialog } from "../components/lists";
 import { RunForm } from "../components/RunForm";
 import { RunTable } from "../components/RunTable";
@@ -23,7 +24,11 @@ export function ExperimentDetailPage() {
   });
 
   const back = (
-    <Link to="/experiments" className="text-link text-sm">
+    <Link
+      to="/experiments"
+      className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-sm font-semibold text-ink-soft hover:text-brand"
+    >
+      <Icon name="back" className="size-4" />
       Back to experiments
     </Link>
   );
@@ -59,30 +64,30 @@ export function ExperimentDetailPage() {
   return (
     <>
       <div className="mb-2">{back}</div>
-      <PageHeader title={data.name}>
+      <PageHeader title={data.name} kind="experiment">
         <Button variant="secondary" onClick={() => setEditing(true)}>
           Edit
         </Button>
-        <Button variant="danger" onClick={() => setDeleting(true)}>
+        <Button variant="secondaryDanger" onClick={() => setDeleting(true)}>
           Delete
         </Button>
       </PageHeader>
-      <dl className="card mb-6 grid grid-cols-2 gap-x-6 gap-y-4 p-5 text-sm md:grid-cols-3">
+      <dl className="card mb-6 grid grid-cols-2 gap-x-6 gap-y-5 p-6 md:grid-cols-3">
         <div>
-          <dt className="mb-1 text-ink-soft">Status</dt>
+          <dt className="mb-1 text-sm text-ink-soft">Status</dt>
           <dd>
             <Badge value={data.status} />
           </dd>
         </div>
         {facts.map(([label, value]) => (
           <div key={label}>
-            <dt className="mb-1 text-ink-soft">{label}</dt>
-            <dd className="font-medium wrap-anywhere">{value}</dd>
+            <dt className="mb-1 text-sm text-ink-soft">{label}</dt>
+            <dd className="font-semibold wrap-anywhere">{value}</dd>
           </div>
         ))}
       </dl>
       {data.notes && (
-        <p className="mb-6 max-w-2xl whitespace-pre-line wrap-anywhere">{data.notes}</p>
+        <p className="mb-6 max-w-2xl px-1 whitespace-pre-line wrap-anywhere">{data.notes}</p>
       )}
       <Configurations experiment={data} />
 
@@ -113,10 +118,10 @@ function Configurations({ experiment }: { experiment: Experiment }) {
   return (
     <section>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-semibold">
+        <h2 className="card-title px-1">
           Configurations{" "}
           {data && (
-            <span className="font-normal text-ink-soft">
+            <span className="font-sans text-sm font-normal tracking-normal text-ink-soft">
               ({data.total} of {plan.max_configs} on the {plan.name} plan)
             </span>
           )}

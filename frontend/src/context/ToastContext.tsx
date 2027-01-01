@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useState } from "react";
 import type { ReactNode } from "react";
+import { Icon } from "../components/Icon";
 
 type Kind = "success" | "error";
 interface Toast {
@@ -38,17 +39,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className={`pointer-events-auto flex max-w-sm items-start gap-3 rounded-md px-4 py-3 text-sm text-white shadow-lg ${
+            className={`pointer-events-auto flex max-w-sm animate-rise items-center gap-3 rounded-2xl px-4 py-3.5 text-sm font-medium text-white shadow-lift ${
               toast.kind === "error" ? "bg-danger" : "bg-ink"
             }`}
           >
+            <Icon name={toast.kind === "error" ? "alert" : "check"} />
             <span>{toast.text}</span>
             <button
               onClick={() => remove(toast.id)}
               aria-label="Close message"
               className="opacity-80 hover:opacity-100"
             >
-              ✕
+              <Icon name="close" className="size-4" />
             </button>
           </div>
         ))}

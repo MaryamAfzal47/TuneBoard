@@ -2,12 +2,15 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../api/client";
 import type { AdminUser, User } from "../api/types";
+import { IconTile } from "../components/Icon";
+import type { Kind } from "../components/Icon";
 import { FilterSelect, SearchBox, useList } from "../components/lists";
 import {
   Badge,
   Button,
   EmptyState,
   ErrorState,
+  IconButton,
   Field,
   FormActions,
   FormError,
@@ -30,6 +33,12 @@ const PLANS: [string, string][] = [
   ["pro", "Pro"],
 ];
 type Totals = Record<"users" | "datasets" | "experiments" | "runs", number>;
+const TOTALS: [key: keyof Totals, label: string, kind: Kind][] = [
+  ["users", "All accounts", "profile"],
+  ["datasets", "All datasets", "dataset"],
+  ["experiments", "All experiments", "experiment"],
+  ["runs", "All configurations", "configuration"],
+];
 
 export function AdminPage() {
   const me = useUser();
@@ -43,13 +52,21 @@ export function AdminPage() {
 
   return (
     <>
-      <PageHeader title="Admin" />
+      <PageHeader title="Admin" kind="admin" />
       {totals.data && (
-        <p className="mb-6 text-ink-soft">
-          The whole system holds {formatNumber(totals.data.users)} accounts,{" "}
-          {formatNumber(totals.data.datasets)} datasets, {formatNumber(totals.data.experiments)}{" "}
-          experiments and {formatNumber(totals.data.runs)} configurations.
-        </p>
+        <dl className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {TOTALS.map(([key, label, kind]) => (
+            <div key={key} className="card flex items-center gap-3 p-4">
+              <IconTile kind={kind} />
+              <div className="flex min-w-0 flex-col-reverse">
+                <dt className="truncate text-sm text-ink-soft">{label}</dt>
+                <dd className="font-display text-xl font-medium">
+                  {formatNumber(totals.data[key])}
+                </dd>
+              </div>
+            </div>
+          ))}
+        </dl>
       )}
       <div className="mb-4 flex flex-wrap gap-2">
         <SearchBox
@@ -117,13 +134,11 @@ export function AdminPage() {
                   <td className="text-right tabular-nums">{user.experiment_count}</td>
                   <td className="whitespace-nowrap">{formatDate(user.created_at)}</td>
                   <td className="text-right">
-                    <Button
-                      variant="quiet"
-                      aria-label={`Edit ${user.name}`}
+                    <IconButton
+                      icon="edit"
+                      label={`Edit ${user.name}`}
                       onClick={() => setEditing(user)}
-                    >
-                      Edit
-                    </Button>
+                    />
                   </td>
                 </tr>
               ))}

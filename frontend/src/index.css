@@ -1,19 +1,50 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Archivo Variable", system-ui, sans-serif;
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
+  --font-display: "Unbounded Variable", "Figtree Variable", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
-  --color-paper: #f2f5f1;
-  --color-ink: #14231d;
-  --color-ink-soft: #4d5f56;
-  --color-line: #d5ddd6;
-  --color-brand: #1d6b50;
-  --color-brand-soft: #dcebe3;
-  --color-amber: #f2b544;
-  --color-amber-soft: #fbeecb;
-  --color-amber-ink: #6d4a05;
-  --color-danger: #a92d1f;
-  --color-danger-soft: #f9e3df;
+  --color-paper: #f9f3f7;
+  --color-ink: #17163d;
+  --color-ink-soft: #5b5878;
+  --color-line: #ebe1e9;
+  --color-brand: #2b3bee;
+  --color-brand-deep: #1c28bd;
+  --color-brand-soft: #e4e7ff;
+  /* One colour per kind of record: datasets pink, experiments yellow, configurations sky. */
+  --color-pink: #ffc3dc;
+  --color-amber: #ffdf70;
+  --color-sky: #b5e2ff;
+  --color-amber-soft: #fff1c2;
+  --color-amber-ink: #6b4a00;
+  --color-mint-soft: #cdf3df;
+  --color-mint-ink: #0b5a3a;
+  --color-status-draft: #e8950c;
+  --color-status-archived: #9a5b86;
+  --color-danger: #c11f43;
+  --color-danger-soft: #ffe3e8;
+  --shadow-soft: 0 1px 2px rgb(23 22 61 / 0.04), 0 10px 30px -14px rgb(23 22 61 / 0.16);
+  --shadow-lift: 0 2px 4px rgb(23 22 61 / 0.06), 0 22px 44px -18px rgb(23 22 61 / 0.32);
+  --animate-rise: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+}
+
+/* A fader starts at the bottom of its track and slides up to its value. */
+@keyframes fader-cap {
+  from {
+    bottom: 0;
+  }
+}
+@keyframes fader-fill {
+  from {
+    height: 0;
+  }
 }
 
 @layer base {
@@ -29,37 +60,72 @@
     outline-offset: 2px;
   }
   dialog::backdrop {
-    background: rgb(20 35 29 / 0.5);
+    background: rgb(23 22 61 / 0.45);
+  }
+
+  /* Sliders look like the faders on a mixing board. */
+  input[type="range"] {
+    @apply h-9 w-full cursor-pointer appearance-none bg-transparent;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    @apply h-2 rounded-full bg-brand-soft;
+  }
+  input[type="range"]::-moz-range-track {
+    @apply h-2 rounded-full bg-brand-soft;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    @apply -mt-2.5 h-7 w-4 appearance-none rounded-md border-0 bg-brand shadow-soft;
+  }
+  input[type="range"]::-moz-range-thumb {
+    @apply h-7 w-4 rounded-md border-0 bg-brand shadow-soft;
   }
 }
 
 @layer components {
   .control {
-    @apply w-full min-w-0 rounded-md border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-ink-soft/70 aria-invalid:border-danger;
+    @apply w-full min-w-0 rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink transition-colors placeholder:text-ink-soft hover:border-ink-soft/50 aria-invalid:border-danger disabled:opacity-60;
+  }
+  select.control {
+    @apply appearance-none bg-no-repeat pr-9;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%235b5878' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-position: right 0.75rem center;
+    background-size: 1rem;
+  }
+  input[type="file"].control {
+    @apply border-2 border-dashed border-brand/35 bg-brand-soft/40 py-4 file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-brand file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white;
   }
   .card {
-    @apply rounded-lg border border-line bg-white;
+    @apply rounded-3xl bg-white shadow-soft;
+  }
+  .card-title {
+    @apply font-display text-base font-medium tracking-tight;
   }
   .table-wrap {
-    @apply relative rounded-lg border border-line bg-white overflow-x-auto;
+    @apply relative overflow-x-auto rounded-3xl bg-white shadow-soft;
   }
   .table-wrap table {
     @apply w-full text-left text-sm;
   }
   .table-wrap th {
-    @apply border-b border-line px-4 py-2.5 font-medium whitespace-nowrap text-ink-soft;
+    @apply border-b border-line px-4 py-3.5 font-medium whitespace-nowrap text-ink-soft first:pl-6 last:pr-5;
   }
   .table-wrap td {
-    @apply border-b border-line px-4 py-3 align-top;
+    @apply border-b border-line px-4 py-3.5 align-middle first:pl-6 last:pr-5;
   }
-  .table-wrap td button {
-    @apply -my-2;
+  .table-wrap tbody tr {
+    @apply transition-colors hover:bg-paper/70;
   }
   .table-wrap tr:last-child td {
     @apply border-b-0;
   }
   .text-link {
-    @apply font-medium text-brand underline-offset-2 hover:underline;
+    @apply font-semibold text-brand underline-offset-4 hover:underline;
+  }
+  .fader-cap {
+    animation: fader-cap 0.9s cubic-bezier(0.2, 0.9, 0.25, 1.1) backwards;
+  }
+  .fader-fill {
+    animation: fader-fill 0.9s cubic-bezier(0.2, 0.9, 0.25, 1.1) backwards;
   }
 }
 

@@ -13,7 +13,7 @@ export function RunsPage() {
 
   return (
     <>
-      <PageHeader title="Configurations">
+      <PageHeader title="Configurations" kind="configuration">
         <Button onClick={() => setAdding(true)}>Add configuration</Button>
       </PageHeader>
       <div className="mb-4 flex flex-wrap gap-2">
