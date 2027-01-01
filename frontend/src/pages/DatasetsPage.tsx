@@ -3,12 +3,14 @@ import { Link } from "react-router-dom";
 import { CATEGORIES } from "../api/types";
 import type { Dataset } from "../api/types";
 import { DatasetForm } from "../components/DatasetForm";
+import { IconTile } from "../components/Icon";
 import { DeleteDialog, FilterSelect, SearchBox, useList } from "../components/lists";
 import {
   Badge,
   Button,
   EmptyState,
   ErrorState,
+  IconButton,
   Loading,
   PageHeader,
   Pagination,
@@ -30,7 +32,7 @@ export function DatasetsPage() {
 
   return (
     <>
-      <PageHeader title="Datasets">
+      <PageHeader title="Datasets" kind="dataset">
         <Button onClick={() => setUploading(true)}>Upload dataset</Button>
       </PageHeader>
       <div className="mb-4 flex flex-wrap gap-2">
@@ -104,13 +106,18 @@ export function DatasetsPage() {
             <tbody>
               {data.items.map((dataset) => (
                 <tr key={dataset.id}>
-                  <td className="min-w-52">
-                    <Link to={`/datasets/${dataset.id}`} className="text-link">
-                      {dataset.name}
-                    </Link>
-                    <p className="text-ink-soft">
-                      {dataset.original_filename}, {formatBytes(dataset.size_bytes)}
-                    </p>
+                  <td className="min-w-64">
+                    <div className="flex items-center gap-3">
+                      <IconTile kind="dataset" />
+                      <div>
+                        <Link to={`/datasets/${dataset.id}`} className="text-link">
+                          {dataset.name}
+                        </Link>
+                        <p className="text-ink-soft">
+                          {dataset.original_filename}, {formatBytes(dataset.size_bytes)}
+                        </p>
+                      </div>
+                    </div>
                   </td>
                   <td>
                     <Badge value={dataset.category} />
@@ -120,20 +127,17 @@ export function DatasetsPage() {
                   <td className="text-right tabular-nums">{formatNumber(dataset.missing_total)}</td>
                   <td className="whitespace-nowrap">{formatDate(dataset.created_at)}</td>
                   <td className="text-right whitespace-nowrap">
-                    <Button
-                      variant="quiet"
-                      aria-label={`Edit ${dataset.name}`}
+                    <IconButton
+                      icon="edit"
+                      label={`Edit ${dataset.name}`}
                       onClick={() => setEditing(dataset)}
-                    >
-                      Edit
-                    </Button>
-                    <Button
-                      variant="quietDanger"
-                      aria-label={`Delete ${dataset.name}`}
+                    />
+                    <IconButton
+                      icon="trash"
+                      label={`Delete ${dataset.name}`}
+                      danger
                       onClick={() => setDeleting(dataset)}
-                    >
-                      Delete
-                    </Button>
+                    />
                   </td>
                 </tr>
               ))}

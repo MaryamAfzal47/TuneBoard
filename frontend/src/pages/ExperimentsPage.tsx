@@ -4,12 +4,14 @@ import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import type { Dataset, Experiment, Page } from "../api/types";
 import { ExperimentForm, STATUSES, TASKS } from "../components/ExperimentForm";
+import { IconTile } from "../components/Icon";
 import { DeleteDialog, FilterSelect, SearchBox, useList } from "../components/lists";
 import {
   Badge,
   Button,
   EmptyState,
   ErrorState,
+  IconButton,
   Loading,
   PageHeader,
   Pagination,
@@ -43,7 +45,7 @@ export function ExperimentsPage() {
 
   return (
     <>
-      <PageHeader title="Experiments">
+      <PageHeader title="Experiments" kind="experiment">
         <Button onClick={() => setAdding(true)}>New experiment</Button>
       </PageHeader>
       <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -70,26 +72,28 @@ export function ExperimentsPage() {
           onChange={(value) => list.setFilter("status", value)}
           options={STATUSES}
         />
-        <label className="flex items-center gap-2 text-sm text-ink-soft">
-          From
-          <input
-            type="date"
-            className="control w-auto"
-            value={list.filters.date_from}
-            max={list.filters.date_to || undefined}
-            onChange={(e) => list.setFilter("date_from", e.target.value)}
-          />
-        </label>
-        <label className="flex items-center gap-2 text-sm text-ink-soft">
-          To
-          <input
-            type="date"
-            className="control w-auto"
-            value={list.filters.date_to}
-            min={list.filters.date_from || undefined}
-            onChange={(e) => list.setFilter("date_to", e.target.value)}
-          />
-        </label>
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="flex items-center gap-2 text-sm text-ink-soft">
+            From
+            <input
+              type="date"
+              className="control w-auto"
+              value={list.filters.date_from}
+              max={list.filters.date_to || undefined}
+              onChange={(e) => list.setFilter("date_from", e.target.value)}
+            />
+          </label>
+          <label className="flex items-center gap-2 text-sm text-ink-soft">
+            To
+            <input
+              type="date"
+              className="control w-auto"
+              value={list.filters.date_to}
+              min={list.filters.date_from || undefined}
+              onChange={(e) => list.setFilter("date_to", e.target.value)}
+            />
+          </label>
+        </div>
         {list.isFiltered && (
           <Button variant="quiet" onClick={list.clear}>
             Clear filters
@@ -131,34 +135,36 @@ export function ExperimentsPage() {
             <tbody>
               {data.items.map((experiment) => (
                 <tr key={experiment.id}>
-                  <td className="min-w-52">
-                    <Link to={`/experiments/${experiment.id}`} className="text-link">
-                      {experiment.name}
-                    </Link>
-                    <p className="text-ink-soft">{experiment.dataset.name}</p>
+                  <td className="min-w-64">
+                    <div className="flex items-center gap-3">
+                      <IconTile kind="experiment" />
+                      <div>
+                        <Link to={`/experiments/${experiment.id}`} className="text-link">
+                          {experiment.name}
+                        </Link>
+                        <p className="text-ink-soft">{experiment.dataset.name}</p>
+                      </div>
+                    </div>
                   </td>
                   <td className="first-letter:uppercase">{experiment.task_type}</td>
-                  <td className="font-mono">{experiment.target_column}</td>
+                  <td className="font-mono text-[0.8rem]">{experiment.target_column}</td>
                   <td className="text-right tabular-nums">{experiment.run_count}</td>
                   <td>
                     <Badge value={experiment.status} />
                   </td>
                   <td className="whitespace-nowrap">{formatDate(experiment.created_at)}</td>
                   <td className="text-right whitespace-nowrap">
-                    <Button
-                      variant="quiet"
-                      aria-label={`Edit ${experiment.name}`}
+                    <IconButton
+                      icon="edit"
+                      label={`Edit ${experiment.name}`}
                       onClick={() => setEditing(experiment)}
-                    >
-                      Edit
-                    </Button>
-                    <Button
-                      variant="quietDanger"
-                      aria-label={`Delete ${experiment.name}`}
+                    />
+                    <IconButton
+                      icon="trash"
+                      label={`Delete ${experiment.name}`}
+                      danger
                       onClick={() => setDeleting(experiment)}
-                    >
-                      Delete
-                    </Button>
+                    />
                   </td>
                 </tr>
               ))}

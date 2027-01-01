@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api/client";
 import type { Dataset } from "../api/types";
 import { DatasetForm } from "../components/DatasetForm";
+import { Icon } from "../components/Icon";
 import { DeleteDialog } from "../components/lists";
 import { Badge, Button, ErrorState, Loading, PageHeader } from "../components/ui";
 import { formatBytes, formatDate, formatNumber } from "../format";
@@ -27,7 +28,11 @@ export function DatasetDetailPage() {
   });
 
   const back = (
-    <Link to="/datasets" className="text-link text-sm">
+    <Link
+      to="/datasets"
+      className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-sm font-semibold text-ink-soft hover:text-brand"
+    >
+      <Icon name="back" className="size-4" />
       Back to datasets
     </Link>
   );
@@ -46,21 +51,21 @@ export function DatasetDetailPage() {
   return (
     <>
       <div className="mb-2">{back}</div>
-      <PageHeader title={data.name}>
+      <PageHeader title={data.name} kind="dataset">
         <Link
           to={`/experiments?dataset_id=${data.id}`}
-          className="rounded-md border border-line bg-white px-3.5 py-2 text-sm font-medium hover:border-ink-soft"
+          className="rounded-full border border-line bg-white px-5 py-2.5 text-sm font-semibold hover:border-ink-soft/60"
         >
           Experiments ({data.experiment_count})
         </Link>
         <Button variant="secondary" onClick={() => setEditing(true)}>
           Edit
         </Button>
-        <Button variant="danger" onClick={() => setDeleting(true)}>
+        <Button variant="secondaryDanger" onClick={() => setDeleting(true)}>
           Delete
         </Button>
       </PageHeader>
-      <div className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ink-soft">
+      <div className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-2 px-1 text-ink-soft">
         <Badge value={data.category} />
         <span>{formatNumber(data.row_count)} rows</span>
         <span>{data.column_count} columns</span>
@@ -68,9 +73,9 @@ export function DatasetDetailPage() {
         <span>{formatBytes(data.size_bytes)}</span>
         <span>Added {formatDate(data.created_at)}</span>
       </div>
-      {data.description && <p className="mb-6 max-w-2xl wrap-anywhere">{data.description}</p>}
+      {data.description && <p className="mb-7 max-w-2xl px-1 wrap-anywhere">{data.description}</p>}
 
-      <h2 className="mb-3 font-semibold">Columns</h2>
+      <h2 className="card-title mb-3 px-1">Columns</h2>
       <div className="table-wrap mb-8">
         <table>
           <thead>
@@ -98,7 +103,7 @@ export function DatasetDetailPage() {
         </table>
       </div>
 
-      <h2 className="mb-3 font-semibold">First {preview.data?.rows.length ?? 20} rows</h2>
+      <h2 className="card-title mb-3 px-1">First {preview.data?.rows.length ?? 20} rows</h2>
       {preview.error ? (
         <ErrorState error={preview.error} onRetry={preview.refetch} />
       ) : !preview.data ? (
@@ -119,7 +124,9 @@ export function DatasetDetailPage() {
                   {row.map((cell, position) => (
                     <td key={position} className="whitespace-nowrap">
                       {cell ?? (
-                        <span className="rounded bg-amber-soft px-1.5 text-amber-ink">missing</span>
+                        <span className="rounded-md bg-amber-soft px-2 py-0.5 text-amber-ink">
+                          missing
+                        </span>
                       )}
                     </td>
                   ))}

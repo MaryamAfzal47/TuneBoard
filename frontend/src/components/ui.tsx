@@ -1,10 +1,13 @@
 import { useEffect, useId, useRef } from "react";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { Icon } from "./Icon";
+import type { IconName, Kind } from "./Icon";
 
 const BUTTON = {
-  primary: "bg-brand text-white hover:bg-ink",
-  secondary: "border border-line bg-white text-ink hover:border-ink-soft",
+  primary: "bg-brand text-white hover:bg-brand-deep",
+  secondary: "border border-line bg-white text-ink hover:border-ink-soft/60",
   danger: "bg-danger text-white hover:brightness-90",
+  secondaryDanger: "border border-line bg-white text-danger hover:border-danger",
   quiet: "text-ink-soft hover:bg-paper hover:text-ink",
   quietDanger: "text-danger hover:bg-danger-soft",
 };
@@ -27,9 +30,36 @@ export function Button({
       type="button"
       {...rest}
       disabled={rest.disabled || !!busy}
-      className={`rounded-md px-3.5 py-2 text-sm font-medium whitespace-nowrap disabled:opacity-60 ${BUTTON[variant]} ${className}`}
+      className={`rounded-full px-5 py-2.5 text-sm font-semibold whitespace-nowrap transition disabled:opacity-60 ${BUTTON[variant]} ${className}`}
     >
       {busy || children}
+    </button>
+  );
+}
+
+/** A round button with only an icon. Its label is read out and shown on hover. */
+export function IconButton({
+  icon,
+  label,
+  danger = false,
+  onClick,
+}: {
+  icon: IconName;
+  label: string;
+  danger?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      className={`inline-grid size-10 place-items-center rounded-full text-ink-soft transition-colors ${
+        danger ? "hover:bg-danger-soft hover:text-danger" : "hover:bg-brand-soft hover:text-brand"
+      }`}
+    >
+      <Icon name={icon} className="size-[1.1rem]" />
     </button>
   );
 }
@@ -56,7 +86,7 @@ export function Field({
   const note = error || hint;
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-sm font-medium">
+      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">
         {label}
       </label>
       {children({
@@ -75,17 +105,17 @@ export function Field({
 }
 
 const BADGE: Record<string, string> = {
-  ready: "bg-brand-soft text-brand",
+  ready: "bg-mint-soft text-mint-ink",
   draft: "bg-amber-soft text-amber-ink",
   admin: "bg-ink text-white",
-  pro: "bg-amber-soft text-amber-ink",
+  pro: "bg-brand-soft text-brand",
 };
 
 export function Badge({ value, label = value }: { value: string; label?: string }) {
   return (
     <span
-      className={`inline-block rounded px-2 py-0.5 text-xs font-medium whitespace-nowrap first-letter:uppercase ${
-        BADGE[value] ?? "bg-paper text-ink-soft"
+      className={`inline-block rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap first-letter:uppercase ${
+        BADGE[value] ?? "bg-ink/6 text-ink-soft"
       }`}
     >
       {label}
@@ -93,13 +123,43 @@ export function Badge({ value, label = value }: { value: string; label?: string 
   );
 }
 
-export function PageHeader({ title, children }: { title: string; children?: ReactNode }) {
+export function usePageTitle(title: string) {
   useEffect(() => {
     document.title = `${title} · TuneBoard`;
   }, [title]);
+}
+
+const BAND: Record<Kind, string> = {
+  dataset: "bg-pink",
+  experiment: "bg-amber",
+  configuration: "bg-sky",
+  profile: "bg-brand-soft",
+  admin: "bg-brand-soft",
+};
+
+/** The coloured band at the top of a page. `kind` picks its colour and icon. */
+export function PageHeader({
+  title,
+  kind = "profile",
+  children,
+}: {
+  title: string;
+  kind?: Kind;
+  children?: ReactNode;
+}) {
+  usePageTitle(title);
   return (
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-      <h1 className="min-w-0 text-2xl font-semibold tracking-tight wrap-anywhere">{title}</h1>
+    <div
+      className={`mb-5 flex flex-wrap items-center justify-between gap-4 rounded-3xl p-5 md:min-h-32 md:px-8 ${BAND[kind]}`}
+    >
+      <div className="flex min-w-0 items-center gap-4">
+        <span className="hidden size-14 shrink-0 place-items-center rounded-2xl bg-white sm:grid">
+          <Icon name={kind} className="size-7" />
+        </span>
+        <h1 className="min-w-0 font-display text-2xl leading-tight font-medium tracking-tight wrap-anywhere md:text-3xl">
+          {title}
+        </h1>
+      </div>
       <div className="flex flex-wrap gap-2">{children}</div>
     </div>
   );
@@ -111,7 +171,7 @@ export function Loading({ label = "Loading…" }: { label?: string }) {
       role="status"
       className="flex items-center justify-center gap-3 py-16 text-sm text-ink-soft"
     >
-      <span className="size-5 animate-spin rounded-full border-2 border-line border-t-brand" />
+      <span className="size-5 animate-spin rounded-full border-[3px] border-brand-soft border-t-brand" />
       {label}
     </div>
   );
@@ -140,10 +200,10 @@ export function EmptyState({
   children?: ReactNode;
 }) {
   return (
-    <div className="rounded-lg border border-dashed border-ink-soft/40 px-6 py-12 text-center">
-      <p className="font-medium">{title}</p>
-      <p className="mx-auto mt-1 max-w-md text-sm text-ink-soft">{text}</p>
-      {children && <div className="mt-4">{children}</div>}
+    <div className="rounded-3xl border-2 border-dashed border-ink-soft/25 px-6 py-14 text-center">
+      <p className="font-display text-lg font-medium">{title}</p>
+      <p className="mx-auto mt-2 max-w-md text-ink-soft">{text}</p>
+      {children && <div className="mt-5">{children}</div>}
     </div>
   );
 }
@@ -151,7 +211,7 @@ export function EmptyState({
 export function FormError({ error }: { error: Error | null }) {
   if (!error) return null;
   return (
-    <p role="alert" className="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger">
+    <p role="alert" className="rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger">
       {error.message}
     </p>
   );
@@ -182,12 +242,19 @@ export function Modal({
         event.preventDefault();
         onClose();
       }}
-      className="m-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-lg bg-white p-6 text-ink shadow-xl"
+      className="m-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-lg animate-rise overflow-y-auto rounded-3xl bg-white p-6 text-ink shadow-lift sm:p-8"
     >
-      <h2 id={titleId} className="mb-4 text-lg font-semibold">
+      <h2
+        id={titleId}
+        className="mb-5 pr-10 font-display text-xl font-medium tracking-tight wrap-anywhere"
+      >
         {title}
       </h2>
       {children}
+      {/* Last in the page order, so the first field gets the focus when this opens. */}
+      <div className="absolute top-5 right-5">
+        <IconButton icon="close" label="Close" onClick={onClose} />
+      </div>
     </dialog>
   );
 }

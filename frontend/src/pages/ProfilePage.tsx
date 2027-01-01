@@ -15,7 +15,7 @@ export function ProfilePage() {
       <div className="grid gap-5 lg:grid-cols-2">
         <DetailsForm />
         <Section title="Account">
-          <dl className="space-y-3 text-sm">
+          <dl className="space-y-4 text-[0.95rem]">
             <Row label="Role">
               <Badge value={user.role} />
             </Row>
@@ -36,8 +36,8 @@ export function ProfilePage() {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="card p-5">
-      <h2 className="mb-4 font-semibold">{title}</h2>
+    <section className="card p-6">
+      <h2 className="card-title mb-5">{title}</h2>
       {children}
     </section>
   );
@@ -47,7 +47,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-4">
       <dt className="text-ink-soft">{label}</dt>
-      <dd className="font-medium">{children}</dd>
+      <dd className="font-semibold">{children}</dd>
     </div>
   );
 }
@@ -177,7 +177,7 @@ function SettingsForm() {
           {(props) => (
             <input
               {...props}
-              className="w-full accent-brand"
+              className="w-full"
               type="range"
               min={10}
               max={50}

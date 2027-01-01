@@ -1,4 +1,5 @@
-import "@fontsource-variable/archivo";
+import "@fontsource-variable/figtree";
+import "@fontsource-variable/unbounded";
 import "@fontsource/ibm-plex-mono";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";

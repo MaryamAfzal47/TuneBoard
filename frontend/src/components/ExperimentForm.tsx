@@ -150,7 +150,7 @@ function ExperimentFields({
             {(props) => (
               <input
                 {...props}
-                className="w-full accent-brand"
+                className="w-full"
                 type="range"
                 min={10}
                 max={50}

@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router-dom";
 import { api, queryString } from "../api/client";
 import type { Page } from "../api/types";
 import { useToast } from "../context/ToastContext";
+import { Icon } from "./Icon";
 import { Button, Modal } from "./ui";
 
 /** A searchable list. Its filters live in the address, so a refresh keeps them. */
@@ -68,14 +69,20 @@ export function SearchBox({
     return () => clearTimeout(timer);
   }, [text, onChange]);
   return (
-    <input
-      type="search"
-      aria-label={label}
-      placeholder={label}
-      value={text}
-      onChange={(e) => setText(e.target.value)}
-      className="control sm:max-w-72"
-    />
+    <div className="relative w-full sm:max-w-72">
+      <Icon
+        name="search"
+        className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-soft"
+      />
+      <input
+        type="search"
+        aria-label={label}
+        placeholder={label}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        className="control pl-10"
+      />
+    </div>
   );
 }
 
@@ -95,7 +102,7 @@ export function FilterSelect({
       aria-label={label}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="control w-auto"
+      className="control w-auto max-w-full"
     >
       <option value="">{label}</option>
       {options.map(([key, text]) => (
