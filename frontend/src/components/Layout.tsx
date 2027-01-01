@@ -5,6 +5,7 @@ import { Badge } from "./ui";
 
 export const NAV = [
   { to: "/datasets", label: "Datasets" },
+  { to: "/experiments", label: "Experiments" },
   { to: "/profile", label: "Profile" },
 ];
 

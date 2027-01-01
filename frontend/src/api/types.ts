@@ -49,4 +49,19 @@ export interface Dataset {
   columns: Column[];
   missing_total: number;
   created_at: string;
+  experiment_count: number;
+}
+
+export type Task = "classification" | "regression";
+
+export interface Experiment {
+  id: number;
+  name: string;
+  notes: string;
+  dataset: { id: number; name: string };
+  task_type: Task;
+  target_column: string;
+  test_size: number;
+  status: "draft" | "ready" | "archived";
+  created_at: string;
 }

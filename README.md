@@ -13,6 +13,8 @@ Sprint 3.
   password. Private pages open the login page first.
 - **Datasets:** upload a CSV, see its columns, missing values and first 20 rows, edit, delete.
   Search, and filter by category or missing values.
+- **Experiments:** pick a dataset, a task and the column to predict. Search, and filter by dataset,
+  task, status or date.
 
 | Role | Can do |
 | --- | --- |
@@ -88,6 +90,7 @@ pytest
 ```text
 plans 1───* users 1───* activity_log
             users 1───* datasets
+                        datasets 1───* experiments
 ```
 
 | Table | Holds |
@@ -96,6 +99,7 @@ plans 1───* users 1───* activity_log
 | `users` | Accounts, with role and plan |
 | `activity_log` | What each user did |
 | `datasets` | Uploaded CSV files and a summary of their columns |
+| `experiments` | A dataset, a task and a target column |
 
 Deleting a user, dataset or experiment also deletes what belongs to it.
 

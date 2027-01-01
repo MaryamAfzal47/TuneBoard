@@ -96,3 +96,19 @@ def upload(client):
         )
 
     return send
+
+
+@pytest.fixture
+def make_experiment(client, upload):
+    def send(headers, dataset_id=None, **changes):
+        body = {
+            "name": "Pass or fail",
+            "dataset_id": dataset_id or upload(headers).json()["id"],
+            "task_type": "classification",
+            "target_column": "passed",
+            "test_size": 0.2,
+            **changes,
+        }
+        return client.post("/api/experiments", headers=headers, json=body)
+
+    return send

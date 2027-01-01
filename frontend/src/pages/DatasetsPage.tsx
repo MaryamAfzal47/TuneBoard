@@ -15,6 +15,12 @@ import {
 } from "../components/ui";
 import { capitalize, formatBytes, formatDate, formatNumber } from "../format";
 
+export function datasetWarning(dataset: Dataset): string {
+  const count = dataset.experiment_count;
+  if (count === 0) return "The CSV file is deleted too.";
+  return `The CSV file and ${count === 1 ? "its experiment are" : `its ${count} experiments are`} deleted too.`;
+}
+
 export function DatasetsPage() {
   const list = useList<Dataset>("/datasets", ["q", "category", "missing", "sort"]);
   const [uploading, setUploading] = useState(false);
@@ -150,6 +156,7 @@ export function DatasetsPage() {
         <DeleteDialog
           path={`/datasets/${deleting.id}`}
           name={deleting.name}
+          warning={datasetWarning(deleting)}
           onClose={() => setDeleting(undefined)}
         />
       )}

@@ -1,14 +1,14 @@
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app import csv_files
 from app.activity import log_activity
 from app.auth.deps import DB, CurrentUser
 from app.errors import FieldError
-from app.models import Dataset, User
+from app.models import Dataset, Experiment, User
 from app.paging import Paging, paginate
 from app.schemas.common import Page
 from app.schemas.dataset import Category, DatasetIn, DatasetOut, PreviewOut
@@ -26,6 +26,9 @@ def get_owned_dataset(db: Session, dataset_id: int, user: User) -> Dataset:
 
 def to_out(db: Session, dataset: Dataset) -> DatasetOut:
     out = DatasetOut.model_validate(dataset)
+    out.experiment_count = db.scalar(
+        select(func.count()).where(Experiment.dataset_id == dataset.id)
+    )
     return out
 
 

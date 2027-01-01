@@ -15,9 +15,9 @@ from sqlalchemy.orm import Session
 from app import csv_files
 from app.auth.security import hash_password
 from app.database import SessionLocal
-from app.models import ActivityLog, Dataset, Plan, User
+from app.models import ActivityLog, Dataset, Experiment, Plan, User
 from app.models.mixins import utcnow
-from app.seed_data import DATASETS, make_csv
+from app.seed_data import DATASETS, EXPERIMENTS, make_csv
 
 DEMO_PASSWORD = "TuneBoard1"
 
@@ -93,6 +93,30 @@ def add_datasets(db: Session, users: dict[str, User]) -> dict[str, Dataset]:
     return datasets
 
 
+def add_experiments(db: Session, datasets: dict[str, Dataset]) -> dict[str, Experiment]:
+    experiments = {}
+    for key, dataset_key, name, task, target, test_size, status, days_ago, notes in EXPERIMENTS:
+        dataset = datasets[dataset_key]
+        when = utcnow() - timedelta(days=days_ago, hours=3)
+        experiment = Experiment(
+            user_id=dataset.user_id,
+            dataset=dataset,
+            name=name,
+            notes=notes,
+            task_type=task,
+            target_column=target,
+            test_size=test_size,
+            status=status,
+            created_at=when,
+            updated_at=when,
+        )
+        db.add(experiment)
+        add_activity(db, db.get(User, dataset.user_id), "experiment.created", when, name=name)
+        experiments[key] = experiment
+    db.flush()
+    return experiments
+
+
 def remove_demo_accounts(db: Session) -> None:
     emails = [email for _, email, _, _ in USERS]
     for user in db.scalars(select(User).where(User.email.in_(emails))):
@@ -111,6 +135,7 @@ def main() -> None:
             return
         users = add_users(db)
         datasets = add_datasets(db, users)
+        experiments = add_experiments(db, datasets)
         db.commit()
     print(f"Added {len(users)} demo accounts and their records.")
     print(f"Log in as sara@example.com or admin@example.com with password {DEMO_PASSWORD}")
