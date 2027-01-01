@@ -1,0 +1,9 @@
+"""Importing this package registers every table on Base.metadata."""
+
+from app.models.user import ActivityLog, Plan, User
+
+__all__ = [
+    "ActivityLog",
+    "Plan",
+    "User",
+]
