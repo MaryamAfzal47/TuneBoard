@@ -3,7 +3,10 @@ import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAuth, useUser } from "../context/AuthContext";
 import { Badge } from "./ui";
 
-export const NAV = [{ to: "/profile", label: "Profile" }];
+export const NAV = [
+  { to: "/datasets", label: "Datasets" },
+  { to: "/profile", label: "Profile" },
+];
 
 export function Logo() {
   return (

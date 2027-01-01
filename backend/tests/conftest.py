@@ -75,3 +75,24 @@ def sara(signup):
 @pytest.fixture
 def bilal(signup):
     return signup("Bilal")
+
+
+CSV = b"hours,city,marks,passed\n" + b"".join(
+    f"{i},{'Lahore' if i % 2 else ''},{i * 1.5 + 0.25},{'yes' if i > 30 else 'no'}\n".encode()
+    for i in range(60)
+)
+
+
+@pytest.fixture
+def upload(client):
+    def send(
+        headers, name="Marks", category="education", content=CSV, filename="marks.csv", **extra
+    ):
+        return client.post(
+            "/api/datasets",
+            headers=headers,
+            files={"file": (filename, content, "text/csv")},
+            data={"name": name, "category": category, **extra},
+        )
+
+    return send
