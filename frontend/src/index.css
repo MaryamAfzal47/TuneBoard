@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Archivo Variable", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --color-paper: #f2f5f1;
+  --color-ink: #14231d;
+  --color-ink-soft: #4d5f56;
+  --color-line: #d5ddd6;
+  --color-brand: #1d6b50;
+  --color-brand-soft: #dcebe3;
+  --color-amber: #f2b544;
+  --color-amber-soft: #fbeecb;
+  --color-amber-ink: #6d4a05;
+  --color-danger: #a92d1f;
+  --color-danger-soft: #f9e3df;
+}
+
+@layer base {
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+  button:not(:disabled),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+  dialog::backdrop {
+    background: rgb(20 35 29 / 0.5);
+  }
+}
+
+@layer components {
+  .control {
+    @apply w-full min-w-0 rounded-md border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-ink-soft/70 aria-invalid:border-danger;
+  }
+  .card {
+    @apply rounded-lg border border-line bg-white;
+  }
+  .table-wrap {
+    @apply relative rounded-lg border border-line bg-white overflow-x-auto;
+  }
+  .table-wrap table {
+    @apply w-full text-left text-sm;
+  }
+  .table-wrap th {
+    @apply border-b border-line px-4 py-2.5 font-medium whitespace-nowrap text-ink-soft;
+  }
+  .table-wrap td {
+    @apply border-b border-line px-4 py-3 align-top;
+  }
+  .table-wrap td button {
+    @apply -my-2;
+  }
+  .table-wrap tr:last-child td {
+    @apply border-b-0;
+  }
+  .text-link {
+    @apply font-medium text-brand underline-offset-2 hover:underline;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
