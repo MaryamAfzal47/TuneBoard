@@ -2,11 +2,15 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api/client";
-import type { Experiment } from "../api/types";
+import type { Experiment, Page, Run } from "../api/types";
 import { ExperimentForm } from "../components/ExperimentForm";
 import { DeleteDialog } from "../components/lists";
-import { Badge, Button, ErrorState, Loading, PageHeader } from "../components/ui";
+import { RunForm } from "../components/RunForm";
+import { RunTable } from "../components/RunTable";
+import { Badge, Button, EmptyState, ErrorState, Loading, PageHeader } from "../components/ui";
+import { useUser } from "../context/AuthContext";
 import { capitalize, formatDate } from "../format";
+import { experimentWarning } from "./ExperimentsPage";
 
 export function ExperimentDetailPage() {
   const path = `/experiments/${useParams().id}`;
@@ -80,16 +84,60 @@ export function ExperimentDetailPage() {
       {data.notes && (
         <p className="mb-6 max-w-2xl whitespace-pre-line wrap-anywhere">{data.notes}</p>
       )}
+      <Configurations experiment={data} />
 
       {editing && <ExperimentForm experiment={data} onClose={() => setEditing(false)} />}
       {deleting && (
         <DeleteDialog
           path={path}
           name={data.name}
+          warning={experimentWarning(data)}
           onClose={() => setDeleting(false)}
           onDeleted={() => navigate("/experiments", { replace: true })}
         />
       )}
     </>
+  );
+}
+
+function Configurations({ experiment }: { experiment: Experiment }) {
+  const { plan } = useUser();
+  const [adding, setAdding] = useState(false);
+  const path = `/runs?experiment_id=${experiment.id}&page_size=100`;
+  const { data, error, refetch } = useQuery({
+    queryKey: [path],
+    queryFn: () => api<Page<Run>>("GET", path),
+  });
+  const full = !!data && data.total >= plan.max_configs;
+
+  return (
+    <section>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-semibold">
+          Configurations{" "}
+          {data && (
+            <span className="font-normal text-ink-soft">
+              ({data.total} of {plan.max_configs} on the {plan.name} plan)
+            </span>
+          )}
+        </h2>
+        <Button onClick={() => setAdding(true)} disabled={!data || full}>
+          Add configuration
+        </Button>
+      </div>
+      {error ? (
+        <ErrorState error={error} onRetry={refetch} />
+      ) : !data ? (
+        <Loading label="Loading configurations…" />
+      ) : data.items.length === 0 ? (
+        <EmptyState
+          title="No configurations yet"
+          text="Add an algorithm with its settings. Each one becomes a training run."
+        />
+      ) : (
+        <RunTable runs={data.items} />
+      )}
+      {adding && <RunForm experiment={experiment} onClose={() => setAdding(false)} />}
+    </section>
   );
 }

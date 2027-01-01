@@ -16,6 +16,12 @@ import {
 } from "../components/ui";
 import { formatDate } from "../format";
 
+export function experimentWarning(experiment: Experiment): string | undefined {
+  const count = experiment.run_count;
+  if (count === 0) return undefined;
+  return `Its ${count === 1 ? "configuration is" : `${count} configurations are`} deleted too.`;
+}
+
 export function ExperimentsPage() {
   const list = useList<Experiment>("/experiments", [
     "q",
@@ -114,6 +120,7 @@ export function ExperimentsPage() {
                 <th>Name</th>
                 <th>Task</th>
                 <th>Predicts</th>
+                <th className="text-right">Configurations</th>
                 <th>Status</th>
                 <th>Added</th>
                 <th>
@@ -132,6 +139,7 @@ export function ExperimentsPage() {
                   </td>
                   <td className="first-letter:uppercase">{experiment.task_type}</td>
                   <td className="font-mono">{experiment.target_column}</td>
+                  <td className="text-right tabular-nums">{experiment.run_count}</td>
                   <td>
                     <Badge value={experiment.status} />
                   </td>
@@ -175,6 +183,7 @@ export function ExperimentsPage() {
         <DeleteDialog
           path={`/experiments/${deleting.id}`}
           name={deleting.name}
+          warning={experimentWarning(deleting)}
           onClose={() => setDeleting(undefined)}
         />
       )}

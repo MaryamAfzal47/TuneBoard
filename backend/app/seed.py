@@ -15,9 +15,10 @@ from sqlalchemy.orm import Session
 from app import csv_files
 from app.auth.security import hash_password
 from app.database import SessionLocal
-from app.models import ActivityLog, Dataset, Experiment, Plan, User
+from app.ml.algorithms import check_hyperparams
+from app.models import ActivityLog, Dataset, Experiment, Plan, Run, User
 from app.models.mixins import utcnow
-from app.seed_data import DATASETS, EXPERIMENTS, make_csv
+from app.seed_data import DATASETS, EXPERIMENTS, RUNS, make_csv
 
 DEMO_PASSWORD = "TuneBoard1"
 
@@ -117,6 +118,24 @@ def add_experiments(db: Session, datasets: dict[str, Dataset]) -> dict[str, Expe
     return experiments
 
 
+def add_runs(db: Session, experiments: dict[str, Experiment]) -> None:
+    for experiment_key, name, algorithm, hyperparams, status in RUNS:
+        experiment = experiments[experiment_key]
+        when = experiment.created_at + timedelta(hours=1)
+        db.add(
+            Run(
+                experiment=experiment,
+                name=name,
+                algorithm=algorithm,
+                status=status,
+                hyperparams=check_hyperparams(algorithm, hyperparams),
+                created_at=when,
+                updated_at=when,
+            )
+        )
+        add_activity(db, db.get(User, experiment.user_id), "run.created", when, name=name)
+
+
 def remove_demo_accounts(db: Session) -> None:
     emails = [email for _, email, _, _ in USERS]
     for user in db.scalars(select(User).where(User.email.in_(emails))):
@@ -136,6 +155,7 @@ def main() -> None:
         users = add_users(db)
         datasets = add_datasets(db, users)
         experiments = add_experiments(db, datasets)
+        add_runs(db, experiments)
         db.commit()
     print(f"Added {len(users)} demo accounts and their records.")
     print(f"Log in as sara@example.com or admin@example.com with password {DEMO_PASSWORD}")

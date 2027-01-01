@@ -64,4 +64,32 @@ export interface Experiment {
   test_size: number;
   status: "draft" | "ready" | "archived";
   created_at: string;
+  run_count: number;
+}
+
+export type ParamValue = string | number | null;
+
+export interface ParamSpec {
+  label: string;
+  type: "int" | "float" | "choice";
+  default: ParamValue;
+  optional: boolean;
+  min?: number;
+  max?: number;
+  options?: string[];
+}
+
+export type Algorithms = Record<
+  string,
+  { label: string; tasks: Task[]; params: Record<string, ParamSpec> }
+>;
+
+export interface Run {
+  id: number;
+  name: string;
+  experiment: { id: number; name: string; task_type: Task };
+  algorithm: string;
+  hyperparams: Record<string, ParamValue>;
+  status: "draft" | "ready";
+  created_at: string;
 }
