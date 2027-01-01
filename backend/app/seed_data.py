@@ -230,6 +230,49 @@ EXPERIMENTS = [
     ),
 ]
 
+# experiment, name, algorithm, hyperparameters, status
+RUNS = [
+    ("marks_reg", "Straight line", "linear_regression", {}, "ready"),
+    ("marks_reg", "Shallow tree", "decision_tree", {"max_depth": 4}, "ready"),
+    ("marks_reg", "Forest of 100", "random_forest", {"n_estimators": 100}, "ready"),
+    ("marks_pass", "Logistic default", "logistic_regression", {}, "ready"),
+    ("marks_pass", "KNN with 7 neighbours", "knn", {"n_neighbors": 7}, "ready"),
+    ("marks_pass", "Tree with depth 6", "decision_tree", {"max_depth": 6}, "draft"),
+    ("house_base", "Linear baseline", "linear_regression", {}, "ready"),
+    (
+        "house_base",
+        "Forest of 200",
+        "random_forest",
+        {"n_estimators": 200, "max_depth": 12},
+        "ready",
+    ),
+    ("house_base", "KNN by distance", "knn", {"n_neighbors": 9, "weights": "distance"}, "draft"),
+    ("house_split", "Forest of 300", "random_forest", {"n_estimators": 300}, "draft"),
+    ("diabetes", "Logistic, strong penalty", "logistic_regression", {"C": 0.1}, "ready"),
+    ("diabetes", "Logistic, weak penalty", "logistic_regression", {"C": 10}, "ready"),
+    ("diabetes", "Forest of 150", "random_forest", {"n_estimators": 150, "max_depth": 8}, "ready"),
+    (
+        "diabetes",
+        "Tree with depth 5",
+        "decision_tree",
+        {"max_depth": 5, "min_samples_split": 10},
+        "draft",
+    ),
+    ("churn", "Forest of 100", "random_forest", {}, "draft"),
+    ("iris_knn", "K = 3", "knn", {"n_neighbors": 3}, "ready"),
+    ("iris_knn", "K = 5", "knn", {"n_neighbors": 5}, "ready"),
+    ("iris_knn", "K = 11", "knn", {"n_neighbors": 11}, "ready"),
+    ("iris_old", "Single tree", "decision_tree", {}, "draft"),
+    ("loan", "Logistic default", "logistic_regression", {}, "ready"),
+    ("loan", "Forest of 250", "random_forest", {"n_estimators": 250}, "ready"),
+    ("heart", "KNN with 15 neighbours", "knn", {"n_neighbors": 15}, "ready"),
+    ("heart", "Tree with depth 3", "decision_tree", {"max_depth": 3}, "ready"),
+    ("rent", "Linear baseline", "linear_regression", {}, "draft"),
+    ("dropout", "Forest of 120", "random_forest", {"n_estimators": 120}, "ready"),
+    ("air", "Tree with depth 10", "decision_tree", {"max_depth": 10}, "draft"),
+    ("sales", "Forest of 180", "random_forest", {"n_estimators": 180}, "ready"),
+]
+
 
 def make_csv(key: str) -> bytes:
     """Rows for one dataset. The same key always gives the same file."""

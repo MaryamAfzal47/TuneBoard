@@ -34,3 +34,4 @@ class ExperimentOut(OutputModel):
     status: str
     created_at: UtcTime
     updated_at: UtcTime
+    run_count: int = 0

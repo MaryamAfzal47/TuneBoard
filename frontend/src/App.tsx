@@ -9,6 +9,7 @@ import { LoginPage } from "./pages/LoginPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { RegisterPage } from "./pages/RegisterPage";
+import { RunsPage } from "./pages/RunsPage";
 
 export function App() {
   return useRoutes([
@@ -31,6 +32,7 @@ export function App() {
             { path: "/datasets/:id", element: <DatasetDetailPage /> },
             { path: "/experiments", element: <ExperimentsPage /> },
             { path: "/experiments/:id", element: <ExperimentDetailPage /> },
+            { path: "/configurations", element: <RunsPage /> },
             { path: "/profile", element: <ProfilePage /> },
             { path: "*", element: <NotFoundPage /> },
           ],

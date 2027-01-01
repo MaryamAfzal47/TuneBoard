@@ -15,6 +15,8 @@ Sprint 3.
   Search, and filter by category or missing values.
 - **Experiments:** pick a dataset, a task and the column to predict. Search, and filter by dataset,
   task, status or date.
+- **Configurations:** add algorithms with their hyperparameters to an experiment. Search, and filter
+  by algorithm or status.
 
 | Role | Can do |
 | --- | --- |
@@ -91,6 +93,7 @@ pytest
 plans 1───* users 1───* activity_log
             users 1───* datasets
                         datasets 1───* experiments
+                                       experiments 1───* runs
 ```
 
 | Table | Holds |
@@ -100,6 +103,7 @@ plans 1───* users 1───* activity_log
 | `activity_log` | What each user did |
 | `datasets` | Uploaded CSV files and a summary of their columns |
 | `experiments` | A dataset, a task and a target column |
+| `runs` | One algorithm with its settings, inside an experiment |
 
 Deleting a user, dataset or experiment also deletes what belongs to it.
 

@@ -1,13 +1,14 @@
 from datetime import date, datetime, time, timedelta, timezone
 
 from fastapi import APIRouter, HTTPException
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.activity import log_activity
 from app.auth.deps import DB, CurrentUser
 from app.errors import FieldError
-from app.models import Dataset, Experiment, User
+from app.ml.algorithms import ALGORITHMS
+from app.models import Dataset, Experiment, Run, User
 from app.paging import Paging, paginate
 from app.routers.datasets import get_owned_dataset
 from app.schemas.common import Page
@@ -52,6 +53,7 @@ def check_target(db: Session, data: ExperimentIn, user: User) -> None:
 
 def to_out(db: Session, experiment: Experiment) -> ExperimentOut:
     out = ExperimentOut.model_validate(experiment)
+    out.run_count = db.scalar(select(func.count()).where(Run.experiment_id == experiment.id))
     return out
 
 
@@ -121,6 +123,14 @@ def update_experiment(
 ) -> ExperimentOut:
     experiment = get_owned_experiment(db, experiment_id, user)
     check_target(db, data, user)
+    used = db.scalars(select(Run.algorithm).where(Run.experiment_id == experiment.id))
+    for algorithm in used:
+        if data.task_type not in ALGORITHMS[algorithm]["tasks"]:
+            raise FieldError(
+                "task_type",
+                f"This experiment has a {ALGORITHMS[algorithm]['label']} configuration, "
+                f"which cannot do {data.task_type}. Delete it first.",
+            )
     for field, value in data.model_dump().items():
         setattr(experiment, field, value)
     log_activity(db, user.id, "experiment.updated", name=experiment.name)
