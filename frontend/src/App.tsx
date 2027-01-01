@@ -1,6 +1,8 @@
 import { Navigate, useRoutes } from "react-router-dom";
 import { GuestOnly, RequireAuth } from "./components/Guards";
 import { Layout, NAV } from "./components/Layout";
+import { DatasetDetailPage } from "./pages/DatasetDetailPage";
+import { DatasetsPage } from "./pages/DatasetsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { ProfilePage } from "./pages/ProfilePage";
@@ -23,6 +25,8 @@ export function App() {
           element: <Layout />,
           children: [
             { index: true, element: <Navigate to={NAV[0].to} replace /> },
+            { path: "/datasets", element: <DatasetsPage /> },
+            { path: "/datasets/:id", element: <DatasetDetailPage /> },
             { path: "/profile", element: <ProfilePage /> },
             { path: "*", element: <NotFoundPage /> },
           ],

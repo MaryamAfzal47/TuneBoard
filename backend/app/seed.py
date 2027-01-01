@@ -12,10 +12,12 @@ from datetime import timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app import csv_files
 from app.auth.security import hash_password
 from app.database import SessionLocal
-from app.models import ActivityLog, Plan, User
+from app.models import ActivityLog, Dataset, Plan, User
 from app.models.mixins import utcnow
+from app.seed_data import DATASETS, make_csv
 
 DEMO_PASSWORD = "TuneBoard1"
 
@@ -62,9 +64,40 @@ def add_activity(db: Session, user: User, action: str, when, **details) -> None:
     db.add(ActivityLog(user_id=user.id, action=action, details=details, created_at=when))
 
 
+def add_datasets(db: Session, users: dict[str, User]) -> dict[str, Dataset]:
+    datasets = {}
+    for number, (key, owner, name, category, description) in enumerate(DATASETS):
+        content = make_csv(key)
+        frame = csv_files.parse_csv(f"{key}.csv", content)
+        columns = csv_files.describe_columns(frame)
+        when = utcnow() - timedelta(days=26 - number * 2, hours=number)
+        dataset = Dataset(
+            user_id=users[owner].id,
+            name=name,
+            category=category,
+            description=description,
+            original_filename=f"{key}.csv",
+            file_path=csv_files.save_file(users[owner].id, content),
+            size_bytes=len(content),
+            row_count=len(frame),
+            column_count=len(columns),
+            columns=columns,
+            missing_total=sum(c["missing"] for c in columns),
+            created_at=when,
+            updated_at=when,
+        )
+        db.add(dataset)
+        add_activity(db, users[owner], "dataset.created", when, name=name)
+        datasets[key] = dataset
+    db.flush()
+    return datasets
+
+
 def remove_demo_accounts(db: Session) -> None:
     emails = [email for _, email, _, _ in USERS]
     for user in db.scalars(select(User).where(User.email.in_(emails))):
+        for path in db.scalars(select(Dataset.file_path).where(Dataset.user_id == user.id)):
+            csv_files.delete_file(path)
         db.delete(user)
     db.flush()
 
@@ -77,6 +110,7 @@ def main() -> None:
             print("The demo records are already here. Use --reset to start them again.")
             return
         users = add_users(db)
+        datasets = add_datasets(db, users)
         db.commit()
     print(f"Added {len(users)} demo accounts and their records.")
     print(f"Log in as sara@example.com or admin@example.com with password {DEMO_PASSWORD}")

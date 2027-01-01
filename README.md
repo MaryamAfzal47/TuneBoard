@@ -11,6 +11,8 @@ Sprint 3.
 
 - **Accounts:** register, log in, stay logged in after a refresh, edit the profile, change the
   password. Private pages open the login page first.
+- **Datasets:** upload a CSV, see its columns, missing values and first 20 rows, edit, delete.
+  Search, and filter by category or missing values.
 
 | Role | Can do |
 | --- | --- |
@@ -85,6 +87,7 @@ pytest
 
 ```text
 plans 1───* users 1───* activity_log
+            users 1───* datasets
 ```
 
 | Table | Holds |
@@ -92,6 +95,7 @@ plans 1───* users 1───* activity_log
 | `plans` | Free and Pro limits |
 | `users` | Accounts, with role and plan |
 | `activity_log` | What each user did |
+| `datasets` | Uploaded CSV files and a summary of their columns |
 
 Deleting a user, dataset or experiment also deletes what belongs to it.
 

@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.errors import add_error_handlers
-from app.routers import auth, users
+from app.routers import auth, datasets, users
 
 app = FastAPI(title="TuneBoard API")
 app.add_middleware(
@@ -17,6 +17,7 @@ add_error_handlers(app)
 api = APIRouter(prefix="/api")
 api.include_router(auth.router)
 api.include_router(users.router)
+api.include_router(datasets.router)
 
 
 @api.get("/health", tags=["health"])

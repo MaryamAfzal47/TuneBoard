@@ -47,6 +47,7 @@ def test_private_routes_need_login(client, token):
     headers = {"Authorization": f"Bearer {token}"} if token else {}
     paths = [
         "/api/auth/me",
+        "/api/datasets",
     ]
     for path in paths:
         assert client.get(path, headers=headers).status_code == 401, path
