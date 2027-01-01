@@ -4,6 +4,7 @@ import { useAuth, useUser } from "../context/AuthContext";
 import { Badge } from "./ui";
 
 export const NAV = [
+  { to: "/dashboard", label: "Dashboard" },
   { to: "/datasets", label: "Datasets" },
   { to: "/experiments", label: "Experiments" },
   { to: "/configurations", label: "Configurations" },
@@ -27,6 +28,7 @@ export function Layout() {
   useEffect(() => setOpen(false), [pathname]);
 
   const links = [...NAV];
+  if (user.role === "admin") links.push({ to: "/admin", label: "Admin" });
 
   return (
     <div className="min-h-screen md:grid md:grid-cols-[14rem_1fr]">

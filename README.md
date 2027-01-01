@@ -17,10 +17,13 @@ Sprint 3.
   task, status or date.
 - **Configurations:** add algorithms with their hyperparameters to an experiment. Search, and filter
   by algorithm or status.
+- **Dashboard:** totals, charts and recent activity, all counted from the database.
+- **Admin:** search accounts and change their role and plan.
 
 | Role | Can do |
 | --- | --- |
 | User | Everything above with their own records. Another user's record answers "not found". |
+| Admin | The same, plus the Admin page. Admins see accounts and totals, not private datasets. |
 
 ## How to run it
 

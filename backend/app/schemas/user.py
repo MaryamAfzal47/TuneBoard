@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, BeforeValidator, EmailStr, Field
 
@@ -71,3 +71,13 @@ class UserOut(OutputModel):
 class TokenOut(BaseModel):
     token: str
     user: UserOut
+
+
+class AdminUserOut(UserOut):
+    dataset_count: int
+    experiment_count: int
+
+
+class AdminUserIn(InputModel):
+    role: Literal["user", "admin"]
+    plan: Literal["free", "pro"]
