@@ -117,10 +117,7 @@ TanStack Query in `frontend/`.
 
 ## Who did what
 
-Draft, to be confirmed by the group.
-
 | Member | Owns |
 | --- | --- |
-| Maryam Afzal | Experiments, configurations |
-| Amna | Datasets |
-| Not assigned yet | Accounts, dashboard and admin |
+| Maryam Afzal | Experiments, configurations, dashboard |
+| Amina | Datasets, login and accounts, admin page |
