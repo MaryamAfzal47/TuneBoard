@@ -3,6 +3,8 @@ import { GuestOnly, RequireAuth } from "./components/Guards";
 import { Layout, NAV } from "./components/Layout";
 import { DatasetDetailPage } from "./pages/DatasetDetailPage";
 import { DatasetsPage } from "./pages/DatasetsPage";
+import { ExperimentDetailPage } from "./pages/ExperimentDetailPage";
+import { ExperimentsPage } from "./pages/ExperimentsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { ProfilePage } from "./pages/ProfilePage";
@@ -27,6 +29,8 @@ export function App() {
             { index: true, element: <Navigate to={NAV[0].to} replace /> },
             { path: "/datasets", element: <DatasetsPage /> },
             { path: "/datasets/:id", element: <DatasetDetailPage /> },
+            { path: "/experiments", element: <ExperimentsPage /> },
+            { path: "/experiments/:id", element: <ExperimentDetailPage /> },
             { path: "/profile", element: <ProfilePage /> },
             { path: "*", element: <NotFoundPage /> },
           ],

@@ -7,6 +7,7 @@ import { DatasetForm } from "../components/DatasetForm";
 import { DeleteDialog } from "../components/lists";
 import { Badge, Button, ErrorState, Loading, PageHeader } from "../components/ui";
 import { formatBytes, formatDate, formatNumber } from "../format";
+import { datasetWarning } from "./DatasetsPage";
 
 interface Preview {
   columns: string[];
@@ -46,6 +47,12 @@ export function DatasetDetailPage() {
     <>
       <div className="mb-2">{back}</div>
       <PageHeader title={data.name}>
+        <Link
+          to={`/experiments?dataset_id=${data.id}`}
+          className="rounded-md border border-line bg-white px-3.5 py-2 text-sm font-medium hover:border-ink-soft"
+        >
+          Experiments ({data.experiment_count})
+        </Link>
         <Button variant="secondary" onClick={() => setEditing(true)}>
           Edit
         </Button>
@@ -128,6 +135,7 @@ export function DatasetDetailPage() {
         <DeleteDialog
           path={path}
           name={data.name}
+          warning={datasetWarning(data)}
           onClose={() => setDeleting(false)}
           onDeleted={() => navigate("/datasets", { replace: true })}
         />

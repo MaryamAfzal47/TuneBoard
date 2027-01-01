@@ -33,6 +33,7 @@ class DatasetOut(OutputModel):
     missing_total: int
     created_at: UtcTime
     updated_at: UtcTime
+    experiment_count: int = 0
 
 
 class PreviewOut(BaseModel):
